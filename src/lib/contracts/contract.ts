@@ -26,8 +26,9 @@ export interface ContractDoc {
   clauses: Clause[];
 }
 
-const LANDLORD = 'UaiCasa — Rua João Paulo II, nº 2, Colônia do Marçal, São João del-Rei/MG';
-export const CONTRACT_VERSION = '2026.11-v1';
+const LANDLORD =
+  'ZANALO CORPORAÇÕES LTDA, CNPJ 62.147.893/0001-50, responsável pelo imóvel UaiCasa — Rua João Paulo II, nº 2, Colônia do Marçal, São João del-Rei/MG';
+export const CONTRACT_VERSION = '2026.12-v2';
 
 export function buildContract(q: Quote, p: PropertyConfig, tenant: ContractParty): ContractDoc {
   const common: Clause[] = [
