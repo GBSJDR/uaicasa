@@ -18,6 +18,7 @@ export const CATEGORY_LABELS: Record<PhotoCategory | 'todas', string> = {
 };
 
 export const PHOTOS: Photo[] = [
+  { src: '/fotos/vista-aerea.jpg', alt: 'Vista aérea: casa, piscina, deck, campo gramado, ciprestes e muro de pedra', categories: ['visao_geral', 'piscina', 'festas'], w: 2400, h: 1800 },
   { src: '/fotos/fachada-piscina.jpg', alt: 'Fachada da casa com deck de madeira e piscina', categories: ['visao_geral', 'piscina'], w: 3048, h: 1408 },
   { src: '/fotos/visao-geral.jpg', alt: 'Vista do alto: casa, área coberta, piscina e montanhas ao fundo', categories: ['visao_geral'], w: 3048, h: 1408 },
   { src: '/fotos/piscina.jpg', alt: 'Piscina com prainha, deck e ciprestes', categories: ['piscina', 'festas'], w: 1600, h: 1200 },

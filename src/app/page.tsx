@@ -73,6 +73,31 @@ export default async function Home() {
         ))}
       </section>
 
+      {/* TOUR DE DRONE */}
+      <section className="mx-auto max-w-6xl px-4 pb-6">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <video
+            className="aspect-video w-full rounded-3xl bg-serra-escuro object-cover shadow-xl"
+            src="/video/tour-drone.mp4"
+            poster="/video/tour-drone-capa.jpg"
+            controls
+            muted
+            playsInline
+            loop
+            preload="none"
+            aria-label="Tour de drone pela UaiCasa"
+          />
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-terra">Tour de drone</p>
+            <h2 className="mt-2 font-display text-3xl text-serra-escuro">Veja a UaiCasa do alto</h2>
+            <p className="mt-3 text-musgo">
+              Piscina com deck, área gourmet coberta, campo gramado, área kids e a fileira de ciprestes — tudo num terreno
+              murado, em bairro residencial tranquilo.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ESTRUTURA */}
       <section id="estrutura" className="bg-pedra-textura py-16">
         <div className="mx-auto max-w-6xl px-4">
