@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/data/repository';
-import { c6Configured } from '@/lib/payments/c6';
+import { c6Configured, c6Diagnose } from '@/lib/payments/c6';
 import { syncAllC6 } from '@/lib/payments/c6Sync';
 
 export const runtime = 'nodejs';
@@ -12,5 +12,8 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const db = supabaseAdmin();
   if (!db || !c6Configured()) return NextResponse.json({ skipped: true });
-  return NextResponse.json(await syncAllC6(db));
+  // resultado do teste de conexão vai junto (fica no log do agendador; sem segredos)
+  const auth = await c6Diagnose();
+  if (!auth.ok) return NextResponse.json({ auth });
+  return NextResponse.json({ auth, ...(await syncAllC6(db)) });
 }
