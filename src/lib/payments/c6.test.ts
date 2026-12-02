@@ -83,6 +83,16 @@ describe('cliente C6 (mTLS + token + Pix cob)', () => {
     expect(calls.filter((c) => c.startsWith('POST /v1/auth')).length).toBe(1); // token reaproveitado
   });
 
+  it('aceita o segredo C6_CREDENCIAIS do GaV (JSON)', async () => {
+    const c6 = await import('./c6');
+    const saved = { id: process.env.C6_CLIENT_ID, sec: process.env.C6_CLIENT_SECRET, cert: process.env.C6_CERT, key: process.env.C6_KEY };
+    const certPem = Buffer.from(saved.cert!, 'base64').toString('utf8');
+    process.env.C6_CREDENCIAIS = JSON.stringify({ clientId: 'cid', clientSecret: 'sec', cert: certPem, key: saved.key });
+    for (const k of ['C6_CLIENT_ID', 'C6_CLIENT_SECRET', 'C6_CERT', 'C6_KEY']) delete process.env[k];
+    expect(c6.c6Configured()).toBe(true);
+    expect((await c6.c6Diagnose()).ok).toBe(true);
+  });
+
   it('recusa registrar webhook na chave CNPJ do GaV', async () => {
     const c6 = await import('./c6');
     process.env.C6_PIX_KEY = '62.147.893/0001-50';

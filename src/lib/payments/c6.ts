@@ -21,7 +21,15 @@ function pem(v: string | undefined): string {
   return s.includes('-----BEGIN') ? s : Buffer.from(s, 'base64').toString('utf8');
 }
 
+/** Aceita o mesmo segredo do GaV: C6_CREDENCIAIS = JSON { clientId, clientSecret, cert, key }. */
+function fromJson(): { clientId?: string; clientSecret?: string; cert?: string; key?: string } {
+  try { return JSON.parse(process.env.C6_CREDENCIAIS ?? '') ?? {}; } catch { return {}; }
+}
+
 function cred() {
+  const j = fromJson();
+  if (j.clientId && j.clientSecret && j.cert && j.key)
+    return { clientId: j.clientId.trim(), clientSecret: j.clientSecret.trim(), cert: pem(j.cert), key: pem(j.key) };
   const c = {
     clientId: (process.env.C6_CLIENT_ID ?? '').trim(),
     clientSecret: (process.env.C6_CLIENT_SECRET ?? '').trim(),
@@ -33,8 +41,12 @@ function cred() {
 }
 
 export const c6PixKey = () => (process.env.C6_PIX_KEY ?? '').trim();
-export const c6Configured = () =>
-  !!(process.env.C6_CLIENT_ID && process.env.C6_CLIENT_SECRET && process.env.C6_CERT && process.env.C6_KEY && c6PixKey());
+export const c6Configured = () => {
+  const j = fromJson();
+  const viaJson = !!(j.clientId && j.clientSecret && j.cert && j.key);
+  const viaVars = !!(process.env.C6_CLIENT_ID && process.env.C6_CLIENT_SECRET && process.env.C6_CERT && process.env.C6_KEY);
+  return (viaJson || viaVars) && !!c6PixKey();
+};
 
 let agent: https.Agent | null = null;
 function req(path: string, method: string, headers: Record<string, string>, body?: string): Promise<{ status: number; data: any }> {
