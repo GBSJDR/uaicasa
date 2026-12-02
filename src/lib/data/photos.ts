@@ -13,7 +13,7 @@ export const CATEGORY_LABELS: Record<PhotoCategory | 'todas', string> = {
   visao_geral: 'Visão Geral',
   piscina: 'Área Externa / Piscina',
   festas: 'Estrutura de Festas',
-  suites: 'Suítes / Quartos',
+  suites: 'Quartos',
   cozinha: 'Cozinha & Gourmet',
 };
 
@@ -28,6 +28,6 @@ export const PHOTOS: Photo[] = [
   { src: '/fotos/cama-elastica.jpg', alt: 'Cama elástica com rede de proteção ao lado da piscina', categories: ['piscina', 'festas'], w: 1600, h: 1200 },
   { src: '/fotos/casinha-arvore.jpg', alt: 'Casinha de madeira com escada e rede de escalada', categories: ['piscina', 'festas'], w: 1600, h: 1200 },
   { src: '/fotos/pebolim.jpg', alt: 'Mesa de pebolim na área coberta', categories: ['festas'], w: 1600, h: 1200 },
-  { src: '/fotos/suite.jpg', alt: 'Suíte com cama de casal, ar-condicionado e janela panorâmica', categories: ['suites'], w: 655, h: 1600 },
-  { src: '/fotos/vista-suite.jpg', alt: 'Vista da suíte para os ciprestes e as montanhas de São João del-Rei', categories: ['suites', 'visao_geral'], w: 1600, h: 655 },
+  { src: '/fotos/suite.jpg', alt: 'Quarto com cama de casal, ar-condicionado e janela panorâmica', categories: ['suites'], w: 655, h: 1600 },
+  { src: '/fotos/vista-suite.jpg', alt: 'Vista do quarto para os ciprestes e as montanhas de São João del-Rei', categories: ['suites', 'visao_geral'], w: 1600, h: 655 },
 ];

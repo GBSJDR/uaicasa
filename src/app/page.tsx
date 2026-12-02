@@ -7,7 +7,7 @@ import { loadPricingContext } from '@/lib/data/repository';
 import type { PropertyConfig } from '@/lib/domain/types';
 
 const STAY_FEATURES = [
-  ['🛏️', 'Suítes com ar-condicionado', 'Janelas panorâmicas para os ciprestes e a serra'],
+  ['🛏️', '3 quartos com ar-condicionado', 'Janelas para os ciprestes e a serra • 3 banheiros (1 no andar de cima e 2 no térreo)'],
   ['🏊', 'Piscina ampla', 'Com prainha para as crianças e deck para tomar sol'],
   ['🍖', 'Espaço gourmet', 'Churrasqueira, bancada em granito, pia e forno'],
   ['⚽', 'Campo gramado', 'Com gol e alambrado — pelada garantida'],

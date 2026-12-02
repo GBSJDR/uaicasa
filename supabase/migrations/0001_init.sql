@@ -605,7 +605,7 @@ with p as (
   values ('uaicasa', 'UaiCasa',
           'Casa com piscina, espaço gourmet, campo de futebol e vista para as montanhas.',
           'Rua João Paulo II, nº 2', 'Colônia do Marçal', 'São João del-Rei', 'MG',
-          12, 4, 4, 80, 7)
+          12, 3, 3, 80, 7)
   returning id
 )
 insert into pricing_rules (property_id, mode, base_price_cents, weekend_price_cents, cleaning_fee_cents,

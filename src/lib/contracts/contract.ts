@@ -58,7 +58,7 @@ export function buildContract(q: Quote, p: PropertyConfig, tenant: ContractParty
         ...common,
         {
           title: 'Do objeto e prazo',
-          text: `Locação residencial por temporada do imóvel situado na Rua João Paulo II, nº 2, São João del-Rei/MG, mobiliado, de ${formatBR(q.startDate)} (check-in a partir das ${p.checkinTime}) a ${formatBR(q.endDate)} (check-out até as ${p.checkoutTime}), totalizando ${q.nights} diária(s), nos termos dos arts. 48 a 50 da Lei 8.245/91.`,
+          text: `Locação residencial por temporada do imóvel situado na Rua João Paulo II, nº 2, São João del-Rei/MG, mobiliado, com 3 quartos com ar-condicionado e 3 banheiros, de ${formatBR(q.startDate)} (check-in a partir das ${p.checkinTime}) a ${formatBR(q.endDate)} (check-out até as ${p.checkoutTime}), totalizando ${q.nights} diária(s), nos termos dos arts. 48 a 50 da Lei 8.245/91.`,
         },
         {
           title: 'Da ocupação',
@@ -79,7 +79,7 @@ export function buildContract(q: Quote, p: PropertyConfig, tenant: ContractParty
       ...common,
       {
         title: 'Do objeto e horário',
-        text: `Cessão de uso da área externa (piscina, espaço gourmet com churrasqueira, gramado, campo e área kids) em ${formatBR(q.startDate)}, das ${p.eventStartTime} às ${p.eventEndTime}${q.lines.length > 1 ? `, acrescido de ${q.lines.slice(1).map((l) => l.label).join(', ')}` : ''}. O uso não inclui pernoite nem acesso às suítes.`,
+        text: `Cessão de uso da área externa (piscina, espaço gourmet com churrasqueira, gramado, campo e área kids) em ${formatBR(q.startDate)}, das ${p.eventStartTime} às ${p.eventEndTime}${q.lines.length > 1 ? `, acrescido de ${q.lines.slice(1).map((l) => l.label).join(', ')}` : ''}. O uso não inclui pernoite nem acesso aos quartos.`,
       },
       {
         title: 'Da capacidade',
