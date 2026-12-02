@@ -7,6 +7,7 @@ import type { AdminBooking } from '@/lib/admin/data';
 import type { PricingAdmin } from '@/lib/admin/pricing';
 import PricingPanel from './PricingPanel';
 import ManualBookingForm from './ManualBookingForm';
+import IcalCard, { type IcalFeedInfo } from './IcalCard';
 import { Logo } from '@/components/SiteHeader';
 import type { DemoExpense } from '@/lib/data/demo';
 import { dailyAvailability } from '@/lib/domain/availability';
@@ -19,6 +20,7 @@ interface Props {
   live: boolean;
   userName: string;
   pricing?: PricingAdmin | null;
+  icalFeed?: IcalFeedInfo | null;
   today: ISODate;
   property: PropertyConfig;
   bookings: AdminBooking[];
@@ -54,24 +56,25 @@ function Kpi({ label, value, hint, tone = 'serra' }: { label: string; value: str
   );
 }
 
-export default function AdminDashboard({ live, userName, pricing, today, property, bookings: initial, expenses: initialExp, holds, overrides }: Props) {
+export default function AdminDashboard({ live, userName, pricing, icalFeed, today, property, bookings: initial, expenses: initialExp, holds, overrides }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [flash, setFlash] = useState<string | null>(null);
   /** Executa uma ação no servidor (modo real) e recarrega os dados. */
-  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, okMsg: string, onOk?: () => void) =>
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; msg?: string }>, okMsg: string, onOk?: () => void) =>
     startTransition(async () => {
-      let r: { ok: boolean; error?: string };
+      let r: { ok: boolean; error?: string; msg?: string };
       try {
         r = await fn();
       } catch {
         r = { ok: false, error: 'Não foi possível salvar. Verifique a internet ou entre de novo no painel.' };
       }
-      setFlash(r.ok ? okMsg : r.error ?? 'Erro ao salvar.');
+      const shown = r.ok ? r.msg ?? okMsg : r.error ?? 'Erro ao salvar.';
+      setFlash(shown);
       if (r.ok) {
         onOk?.();
         router.refresh();
-        setTimeout(() => setFlash((f) => (f === okMsg ? null : f)), 4000);
+        setTimeout(() => setFlash((f) => (f === shown ? null : f)), 5000);
       }
     });
   const [tab, setTab] = useState<(typeof TABS)[number]>('Visão geral');
@@ -265,6 +268,7 @@ export default function AdminDashboard({ live, userName, pricing, today, propert
           </section>
         )}
 
+        {tab === 'Calendário' && icalFeed && <IcalCard feed={icalFeed} run={run} pending={pending} />}
         {tab === 'Calendário' && (
           <section className="rounded-2xl bg-white p-5 ring-1 ring-areia">
             <h2 className="font-display text-lg">Calendário unificado</h2>
@@ -281,7 +285,11 @@ export default function AdminDashboard({ live, userName, pricing, today, propert
                 >
                   <div className="flex justify-between"><span className="font-semibold">{+d.date.slice(8)}</span>{d.eventFree && d.date >= today && <span title="Livre para evento">🎉</span>}</div>
                   {d.booking && <p className="mt-1 truncate text-[10px] leading-tight">{d.booking.mode === 'stay' ? '🛏️' : '🎉'} {d.booking.guest}</p>}
-                  {!d.booking && !d.nightFree && <p className="mt-1 text-[10px] text-musgo">bloqueado</p>}
+                  {!d.booking && !d.nightFree && (
+                    <p className="mt-1 text-[10px] text-musgo">
+                      {holds.some((h) => h.kind === 'ical_import' && h.start < Date.parse(d.date + 'T23:59:00-03:00') && h.end > Date.parse(d.date + 'T14:00:00-03:00')) ? '🏠 Airbnb' : 'bloqueado'}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

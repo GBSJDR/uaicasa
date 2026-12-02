@@ -50,5 +50,12 @@ export async function loadAdminData() {
     date: t.occurred_on, category: t.category, description: t.description, amountCents: t.amount_cents,
   }));
 
-  return { today, property: ctx.property, bookings, expenses, holds: ctx.holds, overrides: ctx.overrides };
+  const { data: f } = await db.from('ical_feeds').select('id, channel, export_token, import_url, last_synced_at, last_error, last_conflicts')
+    .eq('channel', 'airbnb').maybeSingle();
+  const icalFeed = f
+    ? { id: f.id, channel: f.channel, exportUrl: `https://uaicasa.com.br/api/ical/${f.export_token}.ics`, importUrl: f.import_url ?? '',
+        lastSyncedAt: f.last_synced_at, lastError: f.last_error, lastConflicts: f.last_conflicts }
+    : null;
+
+  return { today, property: ctx.property, bookings, expenses, holds: ctx.holds, overrides: ctx.overrides, icalFeed };
 }
