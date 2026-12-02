@@ -58,13 +58,14 @@ export async function addOverride(propertyId: string, o: Omit<OverrideRow, 'id'>
   if (!isDate(o.from) || !isDate(o.until) || o.until < o.from) return { ok: false, error: 'Confira o período (o fim não pode ser antes do início).' };
   if (!okMoney(o.price)) return { ok: false, error: 'Preço inválido.' };
   if (o.multiplier != null && !(o.multiplier > 0 && o.multiplier <= 10)) return { ok: false, error: 'Percentual inválido.' };
+  if (o.delta != null && !(Number.isFinite(o.delta) && Math.abs(o.delta) < 1_000_000)) return { ok: false, error: 'Valor de ajuste inválido.' };
   if (o.minNights != null && !(Number.isInteger(o.minNights) && o.minNights >= 1)) return { ok: false, error: 'Mínimo de diárias inválido.' };
-  if (o.price == null && o.multiplier == null && o.minNights == null && !o.closedToArrival && o.eventsAllowed)
+  if (o.price == null && o.multiplier == null && o.delta == null && o.minNights == null && !o.closedToArrival && o.eventsAllowed)
     return { ok: false, error: 'Defina pelo menos um preço, um mínimo de diárias ou um bloqueio.' };
   const { error } = await supabaseAdmin()!.from('calendar_pricing').insert({
     property_id: propertyId, label: o.label.trim(), scope: o.scope,
     dates: `[${o.from},${addDays(o.until, 1)})`,
-    price_cents: cents(o.price), price_multiplier: o.multiplier, min_nights: o.minNights,
+    price_cents: cents(o.price), price_multiplier: o.multiplier, price_delta_cents: o.delta == null ? null : Math.round(o.delta * 100), min_nights: o.minNights,
     closed_to_arrival: o.closedToArrival, events_allowed: o.eventsAllowed, priority: o.priority,
   });
   if (error) return { ok: false, error: 'Erro ao salvar a data especial.' };

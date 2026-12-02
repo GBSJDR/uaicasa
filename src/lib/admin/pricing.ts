@@ -12,7 +12,7 @@ export interface RuleRow {
 export interface OverrideRow {
   id: string; label: string; scope: 'stay' | 'event' | 'both';
   from: string; until: string; // until = último dia (inclusivo)
-  price: number | null; multiplier: number | null; minNights: number | null;
+  price: number | null; multiplier: number | null; delta: number | null; minNights: number | null;
   closedToArrival: boolean; eventsAllowed: boolean; priority: number;
 }
 export interface SettingsRow {
@@ -53,7 +53,7 @@ export async function loadPricingAdmin(): Promise<PricingAdmin> {
         const { from, to } = parseDateRange(o.dates);
         return {
           id: o.id, label: o.label, scope: o.scope, from, until: addDays(to, -1),
-          price: r(o.price_cents), multiplier: o.price_multiplier == null ? null : Number(o.price_multiplier),
+          price: r(o.price_cents), multiplier: o.price_multiplier == null ? null : Number(o.price_multiplier), delta: r(o.price_delta_cents),
           minNights: o.min_nights, closedToArrival: o.closed_to_arrival, eventsAllowed: o.events_allowed, priority: o.priority,
         };
       })

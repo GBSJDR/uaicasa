@@ -68,7 +68,7 @@ export async function loadPricingContext(slug = 'uaicasa'): Promise<PricingConte
       const { from, to } = parseDateRange(o.dates);
       return {
         label: o.label, scope: o.scope, from, to,
-        priceCents: o.price_cents, priceMultiplier: o.price_multiplier && Number(o.price_multiplier),
+        priceCents: o.price_cents, priceMultiplier: o.price_multiplier && Number(o.price_multiplier), priceDeltaCents: o.price_delta_cents,
         minNights: o.min_nights, closedToArrival: o.closed_to_arrival,
         eventsAllowed: o.events_allowed, priority: o.priority,
       };

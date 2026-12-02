@@ -124,3 +124,13 @@ describe('Calendar Engine — regra híbrida hospedagem × evento', () => {
     expect(q.errors.map((e) => e.code)).toEqual(['UNAVAILABLE']);
   });
 });
+
+describe('data especial com ajuste em R$', () => {
+  it('soma/subtrai sobre a tarifa do dia (útil e fim de semana)', () => {
+    const c = { rules: RULES, overrides: [{ label: 'Festa', scope: 'stay' as const, from: '2027-08-05', to: '2027-08-08', priceDeltaCents: 10_000, priority: 30 }] };
+    expect(priceForDate('2027-08-05', 'stay', c).amountCents).toBe(100_000); // qui: 900 + 100
+    expect(priceForDate('2027-08-06', 'stay', c).amountCents).toBe(130_000); // sex: 1200 + 100
+    const d = { rules: RULES, overrides: [{ label: 'Promo', scope: 'stay' as const, from: '2027-08-05', to: '2027-08-06', priceDeltaCents: -95_000, priority: 30 }] };
+    expect(priceForDate('2027-08-05', 'stay', d).amountCents).toBe(0); // nunca negativo
+  });
+});

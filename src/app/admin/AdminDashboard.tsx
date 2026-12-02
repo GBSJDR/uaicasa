@@ -339,8 +339,8 @@ export default function AdminDashboard({ live, userName, pricing, today, propert
           </div>
         )}
 
-        {tab === 'Preços' && live && pricing && <PricingPanel data={pricing} run={run} pending={pending} />}
-        {tab === 'Preços' && !(live && pricing) && (
+        {tab === 'Preços' && pricing && <PricingPanel data={pricing} run={run} pending={pending} />}
+        {tab === 'Preços' && !pricing && (
           <section className="rounded-2xl bg-white p-5 ring-1 ring-areia">
             <h2 className="font-display text-lg">Datas especiais (sobrescritas)</h2>
             <div className="mt-3 overflow-x-auto">

@@ -50,11 +50,12 @@ export function priceForDate(
       ? rule.weekendPriceCents
       : rule.basePriceCents;
   const ov = overridesFor(date, mode, ctx.overrides).find(
-    (o) => o.priceCents != null || o.priceMultiplier != null,
+    (o) => o.priceCents != null || o.priceMultiplier != null || o.priceDeltaCents != null,
   );
   if (!ov) return { amountCents: base };
   if (ov.priceCents != null) return { amountCents: ov.priceCents, override: ov };
-  return { amountCents: Math.round(base * (ov.priceMultiplier as number)), override: ov };
+  const amount = Math.round(base * (ov.priceMultiplier ?? 1)) + (ov.priceDeltaCents ?? 0);
+  return { amountCents: Math.max(0, amount), override: ov };
 }
 
 /** Mínimo de noites exigido: o maior entre o padrão e as sobrescritas que tocam a estadia */

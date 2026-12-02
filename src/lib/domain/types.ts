@@ -42,6 +42,8 @@ export interface DateOverride {
   to: ISODate;
   priceCents?: number | null;
   priceMultiplier?: number | null;
+  /** Acréscimo (+) ou desconto (−) em centavos sobre a tarifa do dia */
+  priceDeltaCents?: number | null;
   minNights?: number | null;
   closedToArrival?: boolean;
   eventsAllowed?: boolean;
