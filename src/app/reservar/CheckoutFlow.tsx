@@ -13,6 +13,7 @@ import type { PropertyConfig, Quote } from '@/lib/domain/types';
 interface BookingResult {
   demo: boolean;
   manualPayment: boolean;
+  automatic?: boolean;
   booking: { id: string; code: string; expiresAt: string };
   contract: { version: string; sha256: string };
   pix: { qrCodeBase64: string | null; copyPaste: string; expiresAt: string } | null;
@@ -57,6 +58,19 @@ export default function CheckoutFlow({ params, property: PROPERTY }: { params: R
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BookingResult | null>(null);
   const [paid, setPaid] = useState(false);
+
+  // PIX pelo C6: confere o pagamento a cada 4 s enquanto a página estiver aberta
+  useEffect(() => {
+    if (!result?.automatic || paid) return;
+    const id = result.booking.id;
+    const t = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/bookings/${id}/status`, { cache: 'no-store' }).then((x) => x.json());
+        if (r.status === 'confirmed') setPaid(true);
+      } catch { /* tenta de novo */ }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [result, paid]);
 
   useEffect(() => {
     fetch('/api/quote', { method: 'POST', body: JSON.stringify(request) })
@@ -192,7 +206,7 @@ export default function CheckoutFlow({ params, property: PROPERTY }: { params: R
             <div className="text-center">
               <p className="text-5xl">🎉</p>
               <h1 className="mt-3 font-display text-3xl text-serra-escuro">Reserva confirmada!</h1>
-              <p className="mt-2 text-musgo">Código <strong>{result.booking.code}</strong>. Enviamos o contrato assinado para {form.email}.</p>
+              <p className="mt-2 text-musgo">Pagamento recebido! Código da reserva <strong>{result.booking.code}</strong>. Guarde este código — vamos falar com você pelo WhatsApp com as instruções de chegada.</p>
               <a href={waHref(`Olá! Acabei de confirmar a reserva ${result.booking.code} na UaiCasa.`)} target="_blank" rel="noopener" className="mt-6 inline-block rounded-xl bg-serra px-6 py-3 font-semibold text-white">
                 Falar com o anfitrião no WhatsApp
               </a>
@@ -220,7 +234,7 @@ export default function CheckoutFlow({ params, property: PROPERTY }: { params: R
                   <button onClick={() => navigator.clipboard.writeText(result.pix?.copyPaste ?? "")} className="focus-ring mt-3 w-full rounded-xl bg-serra px-4 py-3 font-semibold text-white hover:bg-serra-escuro">
                     Copiar código PIX
                   </button>
-                  <p className="mt-3 text-xs text-musgo">A confirmação é automática assim que o banco avisar o pagamento — você recebe o contrato por e-mail e WhatsApp.</p>
+                  <p className="mt-3 flex items-center gap-2 text-xs text-musgo"><span className="inline-block h-2 w-2 animate-pulse rounded-full bg-serra" /> Aguardando o pagamento — esta página confirma sozinha assim que o PIX cair.</p>
                   {result.demo && (
                     <button onClick={() => setPaid(true)} className="mt-4 w-full rounded-xl border border-dashed border-terra px-4 py-2 text-sm text-terra">
                       Simular pagamento (modo demonstração)

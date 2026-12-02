@@ -13,11 +13,16 @@ import { isValidCNPJ, isValidCPF, onlyDigits, parseBookingRequest } from '@/lib/
 import { buildContract, contractToText } from '@/lib/contracts/contract';
 import { hasRealGateway, paymentGateway } from '@/lib/payments/gateway';
 import { buildPixPayload, staticPixConfig } from '@/lib/payments/pixStatic';
+import { c6Available, c6CreateCob } from '@/lib/payments/c6';
 import QRCode from 'qrcode';
 
 const HOLD_MINUTES = 30;
 /** Sem gateway, o PIX é enviado manualmente pelo WhatsApp: segura a data por mais tempo. */
 const MANUAL_HOLD_HOURS = 24;
+/** PIX pelo C6: a data fica segurada enquanto o código vale. */
+const C6_HOLD_MINUTES = 60;
+
+export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -104,6 +109,32 @@ export async function POST(req: Request) {
   }
 
   // --- 4. PIX ---
+  // 4a. C6 Bank (Pix cob com baixa automática). Se o banco recusar (ex.: bloqueio de IP), segue para o PIX direto.
+  if (db && (await c6Available())) {
+    try {
+      const cob = await c6CreateCob({
+        amountCents: q.amountDueNowCents, expiresSec: C6_HOLD_MINUTES * 60,
+        description: `UaiCasa reserva ${bookingCode}`, payer: { name: tenant.name, document: doc },
+      });
+      const c6Expires = new Date(Date.now() + C6_HOLD_MINUTES * 60_000);
+      await db.from('bookings').update({ expires_at: c6Expires.toISOString() }).eq('id', bookingId);
+      await db.from('payments').insert({
+        booking_id: bookingId, purpose: 'booking', method: 'pix', gateway: 'c6', status: 'pending',
+        gateway_payment_id: cob.txid, amount_cents: q.amountDueNowCents, pix_copy_paste: cob.copyPaste, due_at: c6Expires.toISOString(),
+      });
+      const dataUrl = await QRCode.toDataURL(cob.copyPaste, { margin: 1, width: 360 });
+      return NextResponse.json({
+        demo: false, manualPayment: false, automatic: true,
+        booking: { id: bookingId, code: bookingCode, expiresAt: c6Expires.toISOString() },
+        contract: { version: contract.version, sha256: contractHash },
+        pix: { gateway: 'c6', qrCodeBase64: dataUrl.split(',')[1], copyPaste: cob.copyPaste, expiresAt: c6Expires.toISOString() },
+        quote: q,
+      });
+    } catch (e) {
+      console.error('C6 cob falhou, usando PIX direto:', (e as Error).message);
+    }
+  }
+
   // Banco real sem Asaas configurado → pagamento manual (anfitrião envia o PIX pelo WhatsApp).
   if (db && !hasRealGateway()) {
     const manualExpires = new Date(Date.now() + MANUAL_HOLD_HOURS * 3_600_000);
