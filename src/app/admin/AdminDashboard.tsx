@@ -6,6 +6,7 @@ import { addExpense, addManualBooking, cancelBooking, registerPayment } from './
 import type { AdminBooking } from '@/lib/admin/data';
 import type { PricingAdmin } from '@/lib/admin/pricing';
 import PricingPanel from './PricingPanel';
+import ManualBookingForm from './ManualBookingForm';
 import { Logo } from '@/components/SiteHeader';
 import type { DemoExpense } from '@/lib/data/demo';
 import { dailyAvailability } from '@/lib/domain/availability';
@@ -199,36 +200,21 @@ export default function AdminDashboard({ live, userName, pricing, today, propert
               <button onClick={() => setShowNew((s) => !s)} className="rounded-xl bg-serra px-4 py-2 text-sm font-medium text-white">+ Reserva manual</button>
             </div>
             {showNew && (
-              <form
-                className="grid gap-3 border-t border-areia bg-creme p-5 sm:grid-cols-6"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget);
-                  const g = (k: string) => String(f.get(k) ?? '');
-                  const mode = g('mode') as 'stay' | 'event';
-                  const input = {
-                    mode, guest: g('guest'), phone: g('phone'), document: g('document'), start: g('start'),
-                    end: mode === 'event' ? g('start') : g('end'), guests: +g('guests'),
-                    totalCents: Math.round(+g('total') * 100), paidCents: Math.round(+g('paid') * 100),
-                  };
-                  if (live) run(() => addManualBooking(input), 'Reserva criada.');
-                  else
-                    setBookings((bs) => [...bs, { ...input, code: Math.random().toString(36).slice(2, 10).toUpperCase(), status: 'confirmed', source: 'whatsapp' }]);
-                  setShowNew(false);
+              <ManualBookingForm
+                requireDocument={live}
+                onCancel={() => setShowNew(false)}
+                onSubmit={(input) => {
+                  if (live) run(() => addManualBooking(input), '✓ Reserva criada.', () => setShowNew(false));
+                  else {
+                    setBookings((bs) => [...bs, {
+                      code: Math.random().toString(36).slice(2, 10).toUpperCase(), mode: input.mode, status: 'confirmed', source: 'whatsapp',
+                      guest: input.guest, phone: input.phone, start: input.start, end: input.end, guests: input.guests,
+                      totalCents: input.finalTotalCents, paidCents: input.paidCents,
+                    }]);
+                    setShowNew(false);
+                  }
                 }}
-              >
-                <select name="mode" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm"><option value="stay">Hospedagem</option><option value="event">Evento</option></select>
-                <input name="guest" required placeholder="Nome" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm sm:col-span-2" />
-                <input name="phone" required placeholder="WhatsApp (32) 9…" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="document" required={live} placeholder="CPF" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="guests" type="number" min={1} required placeholder="Pessoas" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="start" type="date" required className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="end" type="date" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="total" type="number" step="0.01" required placeholder="Total R$" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <input name="paid" type="number" step="0.01" required placeholder="Pago R$" className="rounded-lg border border-pedra/60 px-2 py-2 text-sm" />
-                <button className="rounded-lg bg-serra px-3 py-2 text-sm text-white sm:col-span-2">Salvar (venda via WhatsApp/presencial)</button>
-                <p className="text-xs text-musgo sm:col-span-6">Em produção a reserva manual passa pela mesma RPC <code>create_booking</code> — o banco recusa se houver conflito.</p>
-              </form>
+              />
             )}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">

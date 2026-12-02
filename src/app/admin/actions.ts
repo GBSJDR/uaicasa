@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/auth';
 import { loadPricingContext, supabaseAdmin } from '@/lib/data/repository';
-import { bookingInterval } from '@/lib/domain/availability';
+import { quote } from '@/lib/domain/pricing';
+import type { ManualBookingInput } from './ManualBookingForm';
 import { isValidCNPJ, isValidCPF, onlyDigits } from '@/lib/domain/validation';
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -51,35 +52,51 @@ export async function addExpense(input: { date: string; category: string; descri
   return { ok: true };
 }
 
-/** Reserva vendida pelo WhatsApp/presencial. O banco recusa se houver conflito de datas. */
-export async function addManualBooking(input: {
-  mode: 'stay' | 'event'; guest: string; phone: string; document: string;
-  start: string; end: string; guests: number; totalCents: number; paidCents: number;
-}): Promise<Result> {
+/**
+ * Reserva vendida pelo WhatsApp/presencial. O preço base é recalculado aqui pelo
+ * motor de preços; o anfitrião só define o valor final (acréscimo/desconto vira
+ * `discount_cents`). Regras como mínimo de diárias viram aviso, não bloqueio.
+ * O banco recusa se houver conflito de datas.
+ */
+export async function addManualBooking(input: ManualBookingInput): Promise<Result> {
   const { db: sb } = await db();
   const ctx = await loadPricingContext();
   const doc = onlyDigits(input.document);
   if (!(doc.length === 14 ? isValidCNPJ(doc) : isValidCPF(doc))) return { ok: false, error: 'CPF/CNPJ inválido.' };
+  if (!input.guest.trim()) return { ok: false, error: 'Informe o nome do locatário.' };
   if (input.mode === 'stay' && !(input.end > input.start)) return { ok: false, error: 'A saída deve ser depois da entrada.' };
+  const finalTotal = Math.round(input.finalTotalCents);
+  if (!(finalTotal > 0)) return { ok: false, error: 'O valor total precisa ser maior que zero.' };
+
   const req = input.mode === 'stay'
     ? { mode: 'stay' as const, checkIn: input.start, checkOut: input.end, guests: input.guests }
-    : { mode: 'event' as const, date: input.start, guests: input.guests };
-  const iv = bookingInterval(req, ctx.property);
-  const total = Math.max(0, Math.round(input.totalCents));
-  const quote = {
-    subtotalCents: total, cleaningFeeCents: 0, extraGuestsCents: 0, discountCents: 0, totalCents: total,
-    securityDepositCents: 0, amountDueNowCents: Math.max(1, Math.min(total, input.paidCents || total)), lines: [],
+    : { mode: 'event' as const, date: input.start, guests: input.guests, extraHours: input.extraHours };
+  const q = quote(req, ctx);
+  if (q.errors.some((e) => e.code === 'UNAVAILABLE')) return { ok: false, error: 'Datas indisponíveis.' };
+  if (q.errors.some((e) => e.code === 'INVALID_DATES')) return { ok: false, error: 'Datas inválidas.' };
+
+  const base = q.subtotalCents + q.cleaningFeeCents + q.extraGuestsCents;
+  const paid = Math.max(0, Math.min(Math.round(input.paidCents), finalTotal));
+  const payload = {
+    subtotalCents: q.subtotalCents, cleaningFeeCents: q.cleaningFeeCents, extraGuestsCents: q.extraGuestsCents,
+    discountCents: base - finalTotal, // negativo = acréscimo
+    totalCents: finalTotal, securityDepositCents: q.securityDepositCents,
+    amountDueNowCents: paid > 0 ? paid : Math.ceil((finalTotal * ctx.rules[input.mode].depositPercentDueNow) / 100),
+    lines: q.lines,
   };
   const { data, error } = await sb.rpc('create_booking', {
     p_property_id: ctx.property.id,
     p_guest: { full_name: input.guest.trim(), document_type: doc.length === 14 ? 'cnpj' : 'cpf', document_number: doc,
                email: 'sem-email@uaicasa.com.br', phone: '+55' + onlyDigits(input.phone).replace(/^55/, '') },
-    p_mode: input.mode, p_start_date: input.start, p_end_date: input.mode === 'stay' ? input.end : input.start,
-    p_starts_at: new Date(iv.start).toISOString(), p_ends_at: new Date(iv.end).toISOString(),
-    p_guests_count: input.guests, p_event_type: null, p_quote: quote, p_source: 'whatsapp',
+    p_mode: input.mode, p_start_date: q.startDate, p_end_date: q.endDate,
+    p_starts_at: new Date(q.startsAt).toISOString(), p_ends_at: new Date(q.endsAt).toISOString(),
+    p_guests_count: input.guests, p_event_type: null, p_quote: payload, p_source: 'whatsapp',
   });
-  if (error) return { ok: false, error: error.message.includes('DATES_UNAVAILABLE') ? 'Datas indisponíveis.' : 'Erro ao criar a reserva.' };
-  if (input.paidCents > 0) return registerPayment(data.id, Math.round(input.paidCents));
+  if (error) {
+    console.error('addManualBooking', error);
+    return { ok: false, error: error.message.includes('DATES_UNAVAILABLE') ? 'Datas indisponíveis.' : 'Erro ao criar a reserva.' };
+  }
+  if (paid > 0) return registerPayment(data.id, paid);
   await sb.from('bookings').update({ expires_at: new Date(Date.now() + 72 * 3_600_000).toISOString() }).eq('id', data.id);
   revalidatePath('/admin');
   return { ok: true };
