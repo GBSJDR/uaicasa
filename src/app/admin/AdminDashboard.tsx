@@ -8,6 +8,7 @@ import type { PricingAdmin } from '@/lib/admin/pricing';
 import PricingPanel from './PricingPanel';
 import ManualBookingForm from './ManualBookingForm';
 import IcalCard, { type IcalFeedInfo } from './IcalCard';
+import WhatsappCard from './WhatsappCard';
 import { Logo } from '@/components/SiteHeader';
 import type { DemoExpense } from '@/lib/data/demo';
 import { dailyAvailability } from '@/lib/domain/availability';
@@ -156,6 +157,7 @@ export default function AdminDashboard({ live, userName, pricing, icalFeed, toda
         )}
         {tab === 'Visão geral' && (
           <>
+            {live && <WhatsappCard />}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
               <Kpi label="Faturamento (recebido)" value={brl(revenue)} />
               <Kpi label="Vendido (contratos)" value={brl(booked)} />

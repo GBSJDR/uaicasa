@@ -5,6 +5,8 @@ import { addDays, localInstant, todayInSaoPaulo } from '../domain/dates';
 import type { Hold, PropertyConfig } from '../domain/types';
 import { parseTstzRange } from '../data/pgRange';
 import { buildICS, daysToRanges, parseICS } from './ics';
+import { notifyHosts } from '../notify/whatsapp';
+import { msgAirbnb } from '../notify/messages';
 
 const MIN = 60_000;
 const tag = (channel: string) => `ical:${channel}`;
@@ -36,11 +38,11 @@ export async function exportCalendar(db: SupabaseClient, token: string): Promise
   return buildICS(ranges, { name: 'UaiCasa', stamp: new Date() });
 }
 
-export interface ImportResult { channel: string; events: number; added: number; updated: number; removed: number; conflicts: string[]; error?: string }
+export interface ImportResult { channel: string; events: number; added: number; updated: number; removed: number; conflicts: string[]; error?: string; addedList?: { start: string; end: string; summary: string }[] }
 
 /** Lê o calendário do canal (ex.: Airbnb) e bloqueia as datas no UaiCasa. */
 export async function importFeed(db: SupabaseClient, feed: { id: string; property_id: string; channel: string; import_url: string }): Promise<ImportResult> {
-  const res: ImportResult = { channel: feed.channel, events: 0, added: 0, updated: 0, removed: 0, conflicts: [] };
+  const res: ImportResult = { channel: feed.channel, events: 0, added: 0, updated: 0, removed: 0, conflicts: [], addedList: [] };
   try {
     const r = await fetch(feed.import_url, { cache: 'no-store', signal: AbortSignal.timeout(20_000), headers: { 'User-Agent': 'UaiCasa-iCal/1.0' } });
     if (!r.ok) throw new Error(`HTTP ${r.status} ao ler o calendário`);
@@ -72,7 +74,7 @@ export async function importFeed(db: SupabaseClient, feed: { id: string; propert
         const { error } = await db.from('occupancy').insert({
           property_id: feed.property_id, kind: 'ical_import', period, active: true, reason: tag(feed.channel), external_uid: e.uid,
         });
-        if (error) res.conflicts.push(`${e.start} a ${e.end}`); else res.added++;
+        if (error) res.conflicts.push(`${e.start} a ${e.end}`); else { res.added++; res.addedList!.push(e); }
       }
     }
     // Reservas canceladas no canal: libera as datas
@@ -85,10 +87,15 @@ export async function importFeed(db: SupabaseClient, feed: { id: string; propert
   } catch (e) {
     res.error = (e as Error).message;
   }
+  const { data: prev } = await db.from('ical_feeds').select('last_conflicts').eq('id', feed.id).maybeSingle();
+  const prevConflicts = new Set((prev?.last_conflicts ?? '').split('; ').filter(Boolean));
   await db.from('ical_feeds').update({
     last_synced_at: new Date().toISOString(), last_error: res.error ?? null,
     last_conflicts: res.conflicts.length ? res.conflicts.join('; ') : null,
   }).eq('id', feed.id);
+  // Aviso por WhatsApp só do que mudou (conflito avisa só quando muda, para não repetir a cada 10 min)
+  const text = msgAirbnb({ added: res.addedList ?? [], removed: res.removed, conflicts: res.conflicts.filter((c) => !prevConflicts.has(c)) });
+  if (text) notifyHosts(text);
   if (res.conflicts.length) console.error(`iCal ${feed.channel}: conflito com reservas do site em ${res.conflicts.join('; ')}`);
   return res;
 }

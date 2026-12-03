@@ -14,6 +14,8 @@ import { buildContract, contractToText } from '@/lib/contracts/contract';
 import { hasRealGateway, paymentGateway } from '@/lib/payments/gateway';
 import { buildPixPayload, staticPixConfig } from '@/lib/payments/pixStatic';
 import { c6Available, c6CreateCob } from '@/lib/payments/c6';
+import { notifyHosts } from '@/lib/notify/whatsapp';
+import { msgNewBooking } from '@/lib/notify/messages';
 import QRCode from 'qrcode';
 
 const HOLD_MINUTES = 30;
@@ -123,6 +125,7 @@ export async function POST(req: Request) {
         gateway_payment_id: cob.txid, amount_cents: q.amountDueNowCents, pix_copy_paste: cob.copyPaste, due_at: c6Expires.toISOString(),
       });
       const dataUrl = await QRCode.toDataURL(cob.copyPaste, { margin: 1, width: 360 });
+      notifyHosts(msgNewBooking({ code: bookingCode, q, name: tenant.name, phone: tenant.phone, payment: 'Aguardando PIX pelo C6 (baixa automática, 1 h)' }));
       return NextResponse.json({
         demo: false, manualPayment: false, automatic: true,
         booking: { id: bookingId, code: bookingCode, expiresAt: c6Expires.toISOString() },
@@ -147,6 +150,8 @@ export async function POST(req: Request) {
       const dataUrl = await QRCode.toDataURL(copyPaste, { margin: 1, width: 360 });
       pix = { qrCodeBase64: dataUrl.split(',')[1], copyPaste, expiresAt: manualExpires.toISOString() };
     }
+    notifyHosts(msgNewBooking({ code: bookingCode, q, name: tenant.name, phone: tenant.phone,
+      payment: 'Pré-reserva: PIX direto, confira o comprovante e dê baixa no painel (vale 24 h)' }));
     return NextResponse.json({
       demo: false,
       manualPayment: true,

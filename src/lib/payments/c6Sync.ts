@@ -1,6 +1,8 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { c6GetCob, c6RemoveCob } from './c6';
+import { notifyHosts } from '../notify/whatsapp';
+import { msgPaid } from '../notify/messages';
 
 /**
  * Confere no C6 um pagamento pendente e, se pago com o valor certo, dá baixa:
@@ -24,6 +26,12 @@ export async function syncC6Payment(db: SupabaseClient, paymentId: string): Prom
         .eq('id', p.booking_id).in('status', ['pending_payment', 'expired']);
       // Se as datas foram ocupadas enquanto o PIX expirava, o banco recusa: fica registrado para devolução manual.
       if (error) console.error('C6 pago mas reserva não confirmada (conflito de datas)', p.booking_id, error.message);
+      const { data: b } = await db.from('bookings').select('code, start_date, end_date, guests(full_name)').eq('id', p.booking_id).single();
+      notifyHosts(
+        error
+          ? `⚠️ PIX de ${(cob.paidCents / 100).toFixed(2)} recebido na reserva ${b?.code}, mas as datas já tinham sido ocupadas. Devolva o valor ao cliente.`
+          : msgPaid({ code: b?.code ?? '', amountCents: cob.paidCents, name: (b as any)?.guests?.full_name, start: b?.start_date, end: b?.end_date }),
+      );
     }
     return 'paid';
   }
