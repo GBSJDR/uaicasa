@@ -36,7 +36,7 @@ FENDA = (26.0, 4.0)  # passagem da fita (serve fita de até 25 mm)
 GRAVACAO = 0.6       # profundidade da gravação do verso
 
 # alturas do relevo acima do disco
-H_KIMONO, H_GOLA, H_FILETE, H_TEXTO, H_FAIXA, H_NO, H_ARO = 0.6, 1.0, 1.0, 1.2, 1.3, 1.6, 1.6
+H_PLACA, H_FILETE, H_TEXTO, H_BORDA, H_GB, H_ARO = 0.4, 1.0, 1.2, 1.3, 1.6, 1.6
 
 SAIDA = Path(__file__).parent
 
@@ -108,23 +108,21 @@ def polar(r, ang_do_topo):
     return r * np.sin(ang_do_topo), r * np.cos(ang_do_topo)
 
 
-# ───────────── arte central: kimono com a faixa amarrada ─────────────
-def kimono():
-    lado = [(4.5, 21), (14, 17.5), (20.5, 7), (15, 4), (11.5, 10), (10.5, -6.5)]
-    corpo = Polygon(lado + [(-x, y) for x, y in reversed(lado)])
-    gola_e = LineString([(-4.5, 21), (1.6, 3)]).buffer(1.3, cap_style=2)
-    gola_d = LineString([(4.5, 21), (-1.6, 3)]).buffer(1.3, cap_style=2)
-    gola = unary_union([gola_e, gola_d]).intersection(corpo)
-    decote = Polygon([(-4.5, 21.5), (4.5, 21.5), (0, 7.4)]).difference(gola)
-    corpo = corpo.difference(decote)
-    faixa = box(-10.9, 0, 10.9, 3.2)
-    pontas = unary_union([
-        LineString([(0, 1.6), (-5.2, -7.5)]).buffer(1.5, cap_style=2),
-        LineString([(0, 1.6), (5.8, -6.6)]).buffer(1.5, cap_style=2),
-    ])
-    no = affinity.rotate(box(-2.3, -0.7, 2.3, 3.9), 0).buffer(0.6, 12)
-    pecas = {"kimono": corpo, "gola": gola, "faixa": unary_union([faixa, pontas]), "no": no}
-    return {k: affinity.translate(affinity.scale(g, 0.9, 0.9, origin=(0, 7)), 0, 1.0) for k, g in pecas.items()}
+# ───────────── arte central: escudo com o monograma GB ─────────────
+# Monograma tipográfico provisório — troque pelo logo oficial quando tiver o arquivo.
+def bezier(p0, p1, p2, p3, n=24):
+    t = np.linspace(0, 1, n)[:, None]
+    p0, p1, p2, p3 = map(np.array, (p0, p1, p2, p3))
+    return ((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3).tolist()
+
+
+def escudo():
+    direita = [(11.5, 20.5), (11.5, 9)] + bezier((11.5, 9), (11.5, 1), (6, -4), (0, -7.5))
+    fora = Polygon(direita + [(-x, y) for x, y in reversed(direita)]).buffer(-1).buffer(1, 16)
+    dentro = fora.buffer(-1.4)
+    letras = affinity.translate(texto_reto("GB", 12.2, 0.5), 0, 9.6)
+    pecas = {"placa": dentro, "borda": fora.difference(dentro), "letras": letras}
+    return {k: affinity.scale(g, 0.92, 0.92, origin=(0, 6.5)) for k, g in pecas.items()}
 
 
 # ───────────── frente ─────────────
@@ -145,17 +143,16 @@ def frente():
         affinity.translate(texto_reto(TEXTO_CENTRO[0], 4.5, 0.3), 0, -11.6),
         affinity.translate(texto_reto(TEXTO_CENTRO[1], 4.5, 0.3), 0, -16.6),
     ])
-    k = kimono()
+    e = escudo()
     aro = Point(0, 0).buffer(RAIO, 256).difference(Point(0, 0).buffer(RAIO - ARO, 256))
     filete = Point(0, 0).buffer(R_CAMPO + 1.0, 256).difference(Point(0, 0).buffer(R_CAMPO, 256))
     # (nome, forma, altura acima do disco)
     return [
-        ("kimono", k["kimono"], H_KIMONO),
-        ("gola", k["gola"], H_GOLA),
+        ("placa", e["placa"], H_PLACA),
         ("filete", filete, H_FILETE),
         ("texto", unary_union([topo, base, centro] + enfeites), H_TEXTO),
-        ("faixa", k["faixa"], H_FAIXA),
-        ("no", k["no"], H_NO),
+        ("borda", e["borda"], H_BORDA),
+        ("gb", e["letras"], H_GB),
         ("aro", aro, H_ARO),
     ]
 
