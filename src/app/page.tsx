@@ -49,7 +49,7 @@ export default async function Home() {
             Sua casa em Minas, com piscina, quintal e vista pra serra.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/85">
-            Hospede a família ou celebre com os amigos. Reserva direta, sem taxas de aplicativo, com PIX e
+            Hospede a família ou celebre com os amigos. Reserva direta com o anfitrião, com PIX e
             contrato na hora.
           </p>
           <div className="mt-8" id="reservar">
