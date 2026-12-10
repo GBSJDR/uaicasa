@@ -29,3 +29,12 @@ describe('iCal', () => {
     expect(parseICS(ics).map((e) => [e.start, e.end])).toEqual([['2027-03-01', '2027-03-04'], ['2027-03-10', '2027-03-11']]);
   });
 });
+
+describe('marcador de fim de janela do Airbnb', () => {
+  it('ignora "Not available" a mais de 300 dias; mantém reservas e bloqueios próximos', async () => {
+    const { isWindowMarker } = await import('./sync');
+    expect(isWindowMarker({ summary: 'Airbnb (Not available)', start: '2027-12-10' }, '2026-12-10')).toBe(true);
+    expect(isWindowMarker({ summary: 'Airbnb (Not available)', start: '2027-02-10' }, '2026-12-10')).toBe(false);
+    expect(isWindowMarker({ summary: 'Reserved', start: '2027-12-10' }, '2026-12-10')).toBe(false);
+  });
+});

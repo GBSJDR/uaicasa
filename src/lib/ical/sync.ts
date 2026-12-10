@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { dailyAvailability } from '../domain/availability';
-import { addDays, localInstant, todayInSaoPaulo } from '../domain/dates';
+import { addDays, diffDays, localInstant, todayInSaoPaulo } from '../domain/dates';
 import type { Hold, PropertyConfig } from '../domain/types';
 import { parseTstzRange } from '../data/pgRange';
 import { buildICS, daysToRanges, parseICS } from './ics';
@@ -38,7 +38,13 @@ export async function exportCalendar(db: SupabaseClient, token: string): Promise
   return buildICS(ranges, { name: 'UaiCasa', stamp: new Date() });
 }
 
-export interface ImportResult { channel: string; events: number; added: number; updated: number; removed: number; conflicts: string[]; error?: string; addedList?: { start: string; end: string; summary: string }[] }
+export interface ImportResult { channel: string; events: number; added: number; updated: number; removed: number; removedNotify?: number; conflicts: string[]; error?: string; addedList?: { start: string; end: string; summary: string }[] }
+
+/** O Airbnb exporta um "Airbnb (Not available)" no fim da janela de reservas (~1 ano), que anda 1 dia por dia. Não é reserva nem bloqueio do anfitrião. */
+export const WINDOW_MARKER_DAYS = 300;
+export function isWindowMarker(e: { summary: string; start: string }, today: string): boolean {
+  return /not available/i.test(e.summary) && diffDays(today, e.start) > WINDOW_MARKER_DAYS;
+}
 
 /** Lê o calendário do canal (ex.: Airbnb) e bloqueia as datas no UaiCasa. */
 export async function importFeed(db: SupabaseClient, feed: { id: string; property_id: string; channel: string; import_url: string }): Promise<ImportResult> {
@@ -51,16 +57,28 @@ export async function importFeed(db: SupabaseClient, feed: { id: string; propert
 
     const property = await propertyConfig(db, feed.property_id);
     const today = todayInSaoPaulo();
-    const events = parseICS(text).filter((e) => e.end > today);
+    // Ignora o marcador de "fim da janela de reservas" do Airbnb (anda 1 dia por dia, ~1 ano à frente)
+    const events = parseICS(text).filter((e) => e.end > today && !isWindowMarker(e, today));
     res.events = events.length;
 
     const { data: existing } = await db.from('occupancy').select('id, external_uid, period, active')
       .eq('property_id', feed.property_id).eq('kind', 'ical_import').eq('reason', tag(feed.channel));
     const byUid = new Map((existing ?? []).map((o) => [o.external_uid as string, o]));
-    const seen = new Set<string>();
+    const seen = new Set(events.map((e) => e.uid));
 
+    // 1º libera o que saiu do canal (cancelado/alterado) — antes de gravar o novo, para não acusar falso conflito
+    let removedNear = 0;
+    const horizon = Date.parse(addDays(today, WINDOW_MARKER_DAYS) + 'T00:00:00-03:00');
+    for (const o of existing ?? []) {
+      if (o.active && !seen.has(o.external_uid as string)) {
+        await db.from('occupancy').update({ active: false }).eq('id', o.id);
+        res.removed++;
+        if (parseTstzRange(o.period).start < horizon) removedNear++;
+      }
+    }
+
+    // 2º grava o que é novo ou mudou
     for (const e of events) {
-      seen.add(e.uid);
       const start = new Date(localInstant(e.start, property.checkinTime)).toISOString();
       const end = new Date(localInstant(e.end, property.checkoutTime) + property.bufferAfterStayMin * MIN).toISOString();
       const period = `[${start},${end})`;
@@ -77,13 +95,7 @@ export async function importFeed(db: SupabaseClient, feed: { id: string; propert
         if (error) res.conflicts.push(`${e.start} a ${e.end}`); else { res.added++; res.addedList!.push(e); }
       }
     }
-    // Reservas canceladas no canal: libera as datas
-    for (const o of existing ?? []) {
-      if (o.active && !seen.has(o.external_uid as string)) {
-        await db.from('occupancy').update({ active: false }).eq('id', o.id);
-        res.removed++;
-      }
-    }
+    res.removedNotify = removedNear;
   } catch (e) {
     res.error = (e as Error).message;
   }
@@ -94,7 +106,7 @@ export async function importFeed(db: SupabaseClient, feed: { id: string; propert
     last_conflicts: res.conflicts.length ? res.conflicts.join('; ') : null,
   }).eq('id', feed.id);
   // Aviso por WhatsApp só do que mudou (conflito avisa só quando muda, para não repetir a cada 10 min)
-  const text = msgAirbnb({ added: res.addedList ?? [], removed: res.removed, conflicts: res.conflicts.filter((c) => !prevConflicts.has(c)) });
+  const text = msgAirbnb({ added: res.addedList ?? [], removed: res.removedNotify ?? 0, conflicts: res.conflicts.filter((c) => !prevConflicts.has(c)) });
   if (text) notifyHosts(text);
   if (res.conflicts.length) console.error(`iCal ${feed.channel}: conflito com reservas do site em ${res.conflicts.join('; ')}`);
   return res;
