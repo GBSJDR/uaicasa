@@ -14,7 +14,7 @@ export const CATEGORY_LABELS: Record<PhotoCategory | 'todas', string> = {
   piscina: 'Área Externa / Piscina',
   festas: 'Estrutura de Festas',
   suites: 'Quartos',
-  cozinha: 'Cozinha & Gourmet',
+  cozinha: 'Cozinha, Sala & Gourmet',
 };
 
 export const PHOTOS: Photo[] = [
@@ -28,6 +28,14 @@ export const PHOTOS: Photo[] = [
   { src: '/fotos/cama-elastica.jpg', alt: 'Cama elástica com rede de proteção ao lado da piscina', categories: ['piscina', 'festas'], w: 1600, h: 1200 },
   { src: '/fotos/casinha-arvore.jpg', alt: 'Casinha de madeira com escada e rede de escalada', categories: ['piscina', 'festas'], w: 1600, h: 1200 },
   { src: '/fotos/pebolim.jpg', alt: 'Mesa de pebolim na área coberta', categories: ['festas'], w: 1600, h: 1200 },
+  { src: '/fotos/quarto-casal.jpg', alt: 'Quarto de casal com ar-condicionado, Smart TV e cortinas blackout', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/quarto-casal-tv.jpg', alt: 'Quarto com cama de casal, cama de solteiro, Smart TV e guarda-roupa', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/quarto-solteiro-vista.jpg', alt: 'Quarto com três camas de solteiro e janela para os ciprestes e a serra', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/quarto-solteiro-ar.jpg', alt: 'Quarto com três camas de solteiro, ar-condicionado e vista para o campo', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/quarto-solteiro-armario.jpg', alt: 'Quarto com três camas de solteiro e guarda-roupa amplo', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/quarto-infantil.jpg', alt: 'Cantinho com cama de solteiro para as crianças', categories: ['suites'], w: 2000, h: 924 },
+  { src: '/fotos/sala-jantar.jpg', alt: 'Sala de jantar integrada à cozinha', categories: ['cozinha', 'visao_geral'], w: 2000, h: 924 },
+  { src: '/fotos/cozinha.jpg', alt: 'Cozinha equipada com geladeira, fogão cooktop, micro-ondas e bancada em granito', categories: ['cozinha'], w: 2000, h: 924 },
   { src: '/fotos/suite.jpg', alt: 'Quarto com cama de casal, ar-condicionado e janela panorâmica', categories: ['suites'], w: 655, h: 1600 },
   { src: '/fotos/vista-suite.jpg', alt: 'Vista do quarto para os ciprestes e as montanhas de São João del-Rei', categories: ['suites', 'visao_geral'], w: 1600, h: 655 },
 ];
