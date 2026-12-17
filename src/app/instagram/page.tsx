@@ -74,6 +74,41 @@ Cama elástica, casinha de madeira com rede de escalada, campo de futebol, pebol
   },
 ];
 
+const DATAS: { title: string; feed: string; story: string; when: string; caption: string }[] = [
+  {
+    title: '🎭 Carnaval 2027', feed: 'carnaval-feed.jpg', story: 'carnaval-story.jpg', when: 'Postar já e repetir nos stories toda semana até o fim de janeiro.',
+    caption: `🎭 Carnaval 2027 em São João del-Rei!
+
+Curta os bloquinhos da cidade e volte pra casa com piscina, churrasqueira e a turma toda junta. 🏡
+
+📅 Pacote de 5 a 11 de fevereiro (6 noites)
+👥 Até 12 pessoas
+🍖 Espaço gourmet • ⚽ Campo gramado • 🤸 Área kids
+
+Datas limitadas — garanta a sua pelo link da bio 👆
+💬 WhatsApp (32) 99850-7373
+
+#CarnavalSJDR #Carnaval2027 #SãoJoãodelRei #UaiCasa #CasaComPiscina #CarnavalEmMinas`,
+  },
+  {
+    title: '✝️ Semana Santa 2027', feed: 'semana-santa-feed.jpg', story: 'semana-santa-story.jpg', when: 'Postar em janeiro e repetir nos stories até meados de março.',
+    caption: `✝️ Semana Santa 2027 em São João del-Rei
+
+A Semana Santa de São João del-Rei é uma das celebrações mais tradicionais de Minas: procissões, música sacra e o toque dos sinos das igrejas históricas.
+
+Depois das celebrações, descanse numa casa ampla e tranquila, com vista pra serra e espaço pra família toda. 🙏
+
+📅 Pacote de 24 a 28 de março (4 noites)
+👥 Até 12 pessoas • quartos com ar-condicionado
+🏊 Piscina e espaço gourmet
+
+Reserve pelo link da bio 👆
+💬 WhatsApp (32) 99850-7373
+
+#SemanaSantaSJDR #SemanaSanta2027 #SãoJoãodelRei #CidadesHistóricas #UaiCasa #MinasGerais`,
+  },
+];
+
 const HIGHLIGHTS = [
   ['casa', 'A casa', 'fachada, vista aérea e sala (fotos do Post 2 e 4)'],
   ['quartos', 'Quartos', 'fotos do Post 3'],
@@ -140,6 +175,22 @@ export default function InstagramKit() {
           <Photo f="story-divulgacao.jpg" w="w-24" />
           <p className="text-sm text-musgo">Imagem para <strong>stories</strong> e para o destaque “Reservar”.</p>
         </div>
+      </section>
+
+      <section className="space-y-6">
+        <h2 className="font-display text-xl">⭐ Datas especiais</h2>
+        {DATAS.map((d) => (
+          <article key={d.title} className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-areia">
+            <h3 className="font-semibold">{d.title}</h3>
+            <p className="text-xs text-musgo">{d.when} Nos stories, use a figurinha “Link” com uaicasa.com.br.</p>
+            <div className="flex gap-3">
+              <div className="w-1/2"><p className="mb-1 text-xs font-semibold text-musgo">Feed</p><Photo f={d.feed} w="w-full" /></div>
+              <div className="w-1/2"><p className="mb-1 text-xs font-semibold text-musgo">Stories</p><Photo f={d.story} w="w-full" /></div>
+            </div>
+            <pre className="whitespace-pre-wrap rounded-xl bg-creme p-3 font-sans text-sm">{d.caption}</pre>
+            <CopyButton text={d.caption} label="Copiar legenda" />
+          </article>
+        ))}
       </section>
 
       <section className="space-y-6">
