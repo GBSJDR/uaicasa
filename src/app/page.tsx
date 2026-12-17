@@ -197,7 +197,8 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between">
           <Logo light />
           <p>uaicasa.com.br • Reserva direta com o proprietário</p>
-          <div className="flex gap-5"><a href="https://instagram.com/uaicasa.sjdr" className="text-white hover:underline" target="_blank" rel="noopener">Instagram @uaicasa.sjdr</a><a href={waHref()} className="text-white hover:underline" target="_blank" rel="noopener">Fale no WhatsApp →</a></div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2"><a href="https://instagram.com/uaicasa.sjdr" className="text-white hover:underline" target="_blank" rel="noopener">Instagram @uaicasa.sjdr</a><a href={waHref()} className="text-white hover:underline" target="_blank" rel="noopener">WhatsApp (32) 98893-0613</a>
+            <a href="https://wa.me/5532998507373" className="text-white/80 hover:underline" target="_blank" rel="noopener">(32) 99850-7373</a></div>
         </div>
       </footer>
     </main>

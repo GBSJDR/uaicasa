@@ -14,7 +14,7 @@
 👇 Veja as datas livres e reserve
 ```
 - **Link:** `https://uaicasa.com.br`
-- **Botão de contato:** WhatsApp (32) 99850-7373
+- **Botão de contato:** WhatsApp (32) 98893-0613
 
 ## 3. Destaques (stories fixos)
 Capas: `destaque-casa.png`, `destaque-quartos.png`, `destaque-festas.png`, `destaque-lazer.png`, `destaque-reservar.png`.
@@ -38,7 +38,7 @@ Uma casa ampla em São João del-Rei, num bairro residencial e tranquilo, com pi
 🎉 Festas e eventos para até 80 convidados
 
 Veja as datas livres e reserve pelo link da bio 👆
-💬 WhatsApp (32) 99850-7373
+💬 WhatsApp (32) 98893-0613
 
 #UaiCasa #SãoJoãodelRei #CasaDeTemporada #MinasGerais
 ```
@@ -81,7 +81,7 @@ Aniversário, confraternização, chá revelação… a festa é sua, o espaço 
 Área coberta com muro de pedra e luzinhas, churrasqueira, mesas e cadeiras, piscina e área kids.
 
 Até 80 convidados • das 10h às 22h
-💬 Orçamento pelo WhatsApp (32) 99850-7373 ou pelo link da bio
+💬 Orçamento pelo WhatsApp (32) 98893-0613 ou pelo link da bio
 
 #UaiCasa #EspaçoParaFestas #FestaEmSJDR #SãoJoãodelRei #Aniversário
 ```

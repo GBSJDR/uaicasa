@@ -20,7 +20,7 @@ Uma casa ampla em São João del-Rei, num bairro residencial e tranquilo, com pi
 🎉 Festas e eventos para até 80 convidados
 
 Veja as datas livres e reserve pelo link da bio 👆
-💬 WhatsApp (32) 99850-7373
+💬 WhatsApp (32) 98893-0613
 
 #UaiCasa #SãoJoãodelRei #CasaDeTemporada #MinasGerais`,
   },
@@ -59,7 +59,7 @@ Perfeito pro almoço de domingo, o churrasco com os amigos ou aquele café minei
 Área coberta com muro de pedra e luzinhas, churrasqueira, mesas e cadeiras, piscina e área kids.
 
 Até 80 convidados • das 10h às 22h
-💬 Orçamento pelo WhatsApp (32) 99850-7373 ou pelo link da bio
+💬 Orçamento pelo WhatsApp (32) 98893-0613 ou pelo link da bio
 
 #UaiCasa #EspaçoParaFestas #FestaEmSJDR #SãoJoãodelRei #Aniversário`,
   },
@@ -86,7 +86,7 @@ Curta os bloquinhos da cidade e volte pra casa com piscina, churrasqueira e a tu
 🍖 Espaço gourmet • ⚽ Campo gramado • 🤸 Área kids
 
 Datas limitadas — garanta a sua pelo link da bio 👆
-💬 WhatsApp (32) 99850-7373
+💬 WhatsApp (32) 98893-0613
 
 #CarnavalSJDR #Carnaval2027 #SãoJoãodelRei #UaiCasa #CasaComPiscina #CarnavalEmMinas`,
   },
@@ -103,7 +103,7 @@ Depois das celebrações, descanse numa casa ampla e tranquila, com vista pra se
 🏊 Piscina e espaço gourmet
 
 Reserve pelo link da bio 👆
-💬 WhatsApp (32) 99850-7373
+💬 WhatsApp (32) 98893-0613
 
 #SemanaSantaSJDR #SemanaSanta2027 #SãoJoãodelRei #CidadesHistóricas #UaiCasa #MinasGerais`,
   },
