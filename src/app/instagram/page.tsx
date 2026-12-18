@@ -81,7 +81,7 @@ const DATAS: { title: string; feed: string; story: string; when: string; caption
 
 A UaiCasa está livre de 23 a 28 de dezembro: ceia no espaço gourmet com churrasqueira, piscina pras crianças e a casa toda só pra vocês, com vista pra serra de São João del-Rei. ✨
 
-📅 23 a 28/12 (5 noites)
+📅 Entre 23 e 28/12 • mínimo de 3 noites
 👥 Até 12 pessoas • quartos com ar-condicionado
 
 Reserve pelo link da bio ou chama no WhatsApp 👇
