@@ -76,6 +76,20 @@ Cama elástica, casinha de madeira com rede de escalada, campo de futebol, pebol
 
 const DATAS: { title: string; feed: string; story: string; when: string; caption: string }[] = [
   {
+    title: '🎄 Natal 2026', feed: 'natal-feed.jpg', story: 'natal-story.jpg', when: 'Postar já (as datas são daqui a poucos dias) e repetir nos stories todo dia até o dia 22.',
+    caption: `🎄 Ainda dá tempo de passar o Natal em família!
+
+A UaiCasa está livre de 23 a 28 de dezembro: ceia no espaço gourmet com churrasqueira, piscina pras crianças e a casa toda só pra vocês, com vista pra serra de São João del-Rei. ✨
+
+📅 23 a 28/12 (5 noites)
+👥 Até 12 pessoas • quartos com ar-condicionado
+
+Reserve pelo link da bio ou chama no WhatsApp 👇
+💬 (32) 98893-0613
+
+#Natal2026 #NatalEmFamília #SãoJoãodelRei #UaiCasa #CasaDeTemporada #MinasGerais`,
+  },
+  {
     title: '🎭 Carnaval 2027', feed: 'carnaval-feed.jpg', story: 'carnaval-story.jpg', when: 'Postar já e repetir nos stories toda semana até o fim de janeiro.',
     caption: `🎭 Carnaval 2027 em São João del-Rei!
 
