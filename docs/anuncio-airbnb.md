@@ -21,7 +21,7 @@ Alternativas:
 
 ## 3. Descrição (máx. 500 caracteres)
 ```
-A UaiCasa é uma casa ampla em bairro residencial e tranquilo de São João del-Rei, com vista para as montanhas. Tem piscina com prainha, espaço gourmet com churrasqueira, campo gramado com gol, cama elástica, casinha de madeira e pebolim. São 3 quartos com ar-condicionado e 3 banheiros, para até 12 hóspedes. Ideal para reunir a família e os amigos, a poucos minutos de carro do centro histórico e da Maria Fumaça para Tiradentes.
+A UaiCasa é uma casa ampla em bairro residencial e tranquilo de São João del-Rei, com vista para as montanhas. Tem piscina com prainha, espaço gourmet com churrasqueira, campo gramado com gol, cama elástica, casinha de madeira e pebolim. São 3 quartos com ar-condicionado e 3 banheiros, para até 11 hóspedes. Ideal para reunir a família e os amigos, a poucos minutos de carro do centro histórico e da Maria Fumaça para Tiradentes.
 ```
 
 ## 4. O espaço

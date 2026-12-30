@@ -4,7 +4,7 @@ import CopyButton from './CopyButton';
 export const metadata: Metadata = { title: 'Kit Instagram — UaiCasa', robots: { index: false, follow: false } };
 
 const BIO = `🏡 Casa com piscina em São João del-Rei
-🛏️ Temporada até 12 pessoas • 🎉 Festas até 80
+🛏️ Temporada até 11 pessoas • 🎉 Festas até 80
 👇 Veja as datas livres e reserve`;
 
 const HASH = '#SãoJoãodelRei #SJDR #Tiradentes #CidadesHistóricas #MinasGerais #TurismoMG #CasaDeTemporada #CasaComPiscina #EspaçoParaFestas #FériasEmFamília';
@@ -16,7 +16,7 @@ const POSTS: { title: string; files: string[]; caption: string; tip?: string }[]
 
 Uma casa ampla em São João del-Rei, num bairro residencial e tranquilo, com piscina, espaço gourmet com churrasqueira, campo gramado e vista pra serra.
 
-🛏️ Hospedagem para até 12 pessoas
+🛏️ Hospedagem para até 11 pessoas
 🎉 Festas e eventos para até 80 convidados
 
 Veja as datas livres e reserve pelo link da bio 👆
@@ -40,7 +40,7 @@ Arrasta pro lado e vem conhecer 👉
     title: 'Post 3 — Quartos', files: [1, 2, 3, 4, 5, 6].map((i) => `03-quartos-${i}.jpg`),
     caption: `Hora de descansar 😴
 Quartos com ar-condicionado, Smart TV, cortinas blackout e janelas com vista pros ciprestes e as montanhas.
-Tem lugar pra família toda — até 12 hóspedes.
+Tem lugar pra família toda — até 11 hóspedes.
 
 🔗 Datas livres no link da bio
 
@@ -82,7 +82,7 @@ const DATAS: { title: string; feed: string; story: string; when: string; caption
 A UaiCasa está livre de 23 a 28 de dezembro: ceia no espaço gourmet com churrasqueira, piscina pras crianças e a casa toda só pra vocês, com vista pra serra de São João del-Rei. ✨
 
 📅 Entre 23 e 28/12 • mínimo de 3 noites
-👥 Até 12 pessoas • quartos com ar-condicionado
+👥 Até 11 pessoas • quartos com ar-condicionado
 
 Reserve pelo link da bio ou chama no WhatsApp 👇
 💬 (32) 98893-0613
@@ -96,7 +96,7 @@ Reserve pelo link da bio ou chama no WhatsApp 👇
 Curta os bloquinhos da cidade e volte pra casa com piscina, churrasqueira e a turma toda junta. 🏡
 
 📅 Pacote de 5 a 11 de fevereiro (6 noites)
-👥 Até 12 pessoas
+👥 Até 11 pessoas
 🍖 Espaço gourmet • ⚽ Campo gramado • 🤸 Área kids
 
 Datas limitadas — garanta a sua pelo link da bio 👆
@@ -113,7 +113,7 @@ A Semana Santa de São João del-Rei é uma das celebrações mais tradicionais 
 Depois das celebrações, descanse numa casa ampla e tranquila, com vista pra serra e espaço pra família toda. 🙏
 
 📅 Pacote de 24 a 28 de março (4 noites)
-👥 Até 12 pessoas • quartos com ar-condicionado
+👥 Até 11 pessoas • quartos com ar-condicionado
 🏊 Piscina e espaço gourmet
 
 Reserve pelo link da bio 👆

@@ -10,7 +10,7 @@
 ## 2. Bio (até 150 caracteres)
 ```
 🏡 Casa com piscina em São João del-Rei
-🛏️ Temporada até 12 pessoas • 🎉 Festas até 80
+🛏️ Temporada até 11 pessoas • 🎉 Festas até 80
 👇 Veja as datas livres e reserve
 ```
 - **Link:** `https://uaicasa.com.br`
@@ -34,7 +34,7 @@ Uai, sejam bem-vindos à UaiCasa! 🏡
 
 Uma casa ampla em São João del-Rei, num bairro residencial e tranquilo, com piscina, espaço gourmet com churrasqueira, campo gramado e vista pra serra.
 
-🛏️ Hospedagem para até 12 pessoas
+🛏️ Hospedagem para até 11 pessoas
 🎉 Festas e eventos para até 80 convidados
 
 Veja as datas livres e reserve pelo link da bio 👆
@@ -60,7 +60,7 @@ Arrasta pro lado e vem conhecer 👉
 ```
 Hora de descansar 😴
 Quartos com ar-condicionado, Smart TV, cortinas blackout e janelas com vista pros ciprestes e as montanhas.
-Tem lugar pra família toda — até 12 hóspedes.
+Tem lugar pra família toda — até 11 hóspedes.
 
 🔗 Datas livres no link da bio
 
