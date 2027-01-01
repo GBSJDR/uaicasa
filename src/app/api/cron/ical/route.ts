@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/data/repository';
 import { importAllFeeds } from '@/lib/ical/sync';
+import { sendGuestMessages } from '@/lib/notify/guest';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,5 +11,8 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const db = supabaseAdmin();
   if (!db) return NextResponse.json({ skipped: true });
-  return NextResponse.json(await importAllFeeds(db));
+  const feeds = await importAllFeeds(db);
+  // Mensagens ao hóspede (guia na confirmação, lembrete na véspera): falha aqui não derruba a sincronização.
+  const hospedes = await sendGuestMessages(db).catch((e) => ({ erro: (e as Error).message }));
+  return NextResponse.json({ feeds, hospedes });
 }
