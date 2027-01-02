@@ -9,6 +9,7 @@ import { todayInSaoPaulo } from '../domain/dates';
 import type { DateOverride, Hold, PricingContext, PricingRule } from '../domain/types';
 import { OVERRIDES, PROPERTY, RULES, demoHolds } from './demo';
 import { parseDateRange, parseTstzRange } from './pgRange';
+import { STAY_PACKAGES } from '../domain/packages';
 
 let client: SupabaseClient | null = null;
 
@@ -25,7 +26,7 @@ export const isDemoMode = () => supabaseAdmin() === null;
 export async function loadPricingContext(slug = 'uaicasa'): Promise<PricingContext> {
   const db = supabaseAdmin();
   const today = todayInSaoPaulo();
-  if (!db) return { property: PROPERTY, rules: RULES, overrides: OVERRIDES, holds: demoHolds(today), today };
+  if (!db) return { property: PROPERTY, rules: RULES, overrides: OVERRIDES, holds: demoHolds(today), today, packages: STAY_PACKAGES };
 
   const { data: p, error } = await db.from('properties').select('*').eq('slug', slug).single();
   if (error || !p) throw new Error(`Imóvel ${slug} não encontrado`);
@@ -53,6 +54,7 @@ export async function loadPricingContext(slug = 'uaicasa'): Promise<PricingConte
   const hhmm = (t: string) => t.slice(0, 5);
   return {
     today,
+    packages: STAY_PACKAGES,
     property: {
       id: p.id, slug: p.slug, name: p.name,
       maxGuestsStay: p.max_guests_stay, maxGuestsEvent: p.max_guests_event,

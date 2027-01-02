@@ -58,12 +58,24 @@ export interface Hold {
   label?: string;
 }
 
+/**
+ * Pacote de valor fechado (feriado prolongado): quem fica de `minNights` até o período
+ * inteiro paga o valor do período inteiro. `from` inclusivo, `to` exclusivo.
+ */
+export interface StayPackage {
+  label: string;
+  from: ISODate;
+  to: ISODate;
+  minNights: number;
+}
+
 export interface PricingContext {
   property: PropertyConfig;
   rules: Record<BookingMode, PricingRule>;
   overrides: DateOverride[];
   holds: Hold[];
   today: ISODate;
+  packages?: StayPackage[];
 }
 
 export interface StayRequest {

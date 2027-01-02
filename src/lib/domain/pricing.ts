@@ -19,6 +19,7 @@ import type {
   Quote,
   QuoteError,
   QuoteLine,
+  StayPackage,
 } from './types';
 
 const WEEKDAY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -103,17 +104,31 @@ export function quote(req: BookingRequest, ctx: PricingContext): Quote {
   let minNights = 1;
   let nightsCount = 0;
   let extraGuestsCents = 0;
+  let pkg: StayPackage | undefined;
 
   if (req.mode === 'stay') {
     // --- Hospedagem ------------------------------------------------------
     const nights = eachDay(req.checkIn, req.checkOut);
     nightsCount = nights.length;
-    minNights = requiredMinNights(nights, ctx);
+    const inside = (pk: { from: ISODate; to: ISODate }) => nights.filter((d) => d >= pk.from && d < pk.to);
+    const touched = (ctx.packages ?? []).find((pk) => inside(pk).length > 0);
+    pkg = touched && inside(touched).length >= touched.minNights ? touched : undefined;
+    if (pkg) {
+      // pacote fechado: o mínimo do período já está atendido; vale o das noites de fora
+      const p0 = pkg;
+      minNights = Math.max(p0.minNights, requiredMinNights(nights.filter((d) => d < p0.from || d >= p0.to), ctx));
+    } else {
+      minNights = requiredMinNights(nights, ctx);
+    }
     if (nightsCount < minNights)
       errors.push({
         code: 'MIN_NIGHTS',
-        message: `Este período exige no mínimo ${minNights} diárias.`,
+        message:
+          touched && !pkg
+            ? `Este período exige no mínimo ${touched.minNights} diárias (${touched.label}, valor fechado).`
+            : `Este período exige no mínimo ${minNights} diárias.`,
       });
+    if (touched && !pkg) minNights = Math.min(minNights, touched.minNights);
     const blockedArrival = overridesFor(req.checkIn, 'stay', ctx.overrides).find((o) => o.closedToArrival);
     if (blockedArrival)
       errors.push({
@@ -123,7 +138,21 @@ export function quote(req: BookingRequest, ctx: PricingContext): Quote {
     if (req.guests > p.maxGuestsStay)
       errors.push({ code: 'MAX_GUESTS', message: `Máximo de ${p.maxGuestsStay} hóspedes.` });
 
+    let chargedNights = nightsCount;
+    let pkgDone = false;
     for (const d of nights) {
+      if (pkg && d >= pkg.from && d < pkg.to) {
+        if (pkgDone) continue;
+        pkgDone = true;
+        const all = eachDay(pkg.from, pkg.to);
+        chargedNights += all.length - nights.filter((n) => n >= pkg!.from && n < pkg!.to).length;
+        lines.push({
+          date: pkg.from,
+          label: `${pkg.label}: valor fechado de ${pkg.minNights} a ${all.length} diárias`,
+          amountCents: all.reduce((s, n) => s + priceForDate(n, 'stay', ctx).amountCents, 0),
+        });
+        continue;
+      }
       const { amountCents, override } = priceForDate(d, 'stay', ctx);
       lines.push({
         date: d,
@@ -133,7 +162,7 @@ export function quote(req: BookingRequest, ctx: PricingContext): Quote {
       });
     }
     const extra = Math.max(0, req.guests - rule.includedGuests);
-    extraGuestsCents = extra * rule.extraGuestFeeCents * nightsCount;
+    extraGuestsCents = extra * rule.extraGuestFeeCents * chargedNights;
   } else {
     // --- Evento / Day use -----------------------------------------------
     nightsCount = 0;

@@ -40,6 +40,34 @@ describe('Pricing Engine', () => {
     expect(ok.lines[0].overrideLabel).toBe('Carnaval SJDR');
   });
 
+  it('pacote de valor fechado: 4, 5 ou 6 noites pagam o período inteiro', () => {
+    const c: PricingContext = {
+      ...ctx(),
+      overrides: [{ label: 'Carnaval 2027', scope: 'stay', from: '2027-02-05', to: '2027-02-11', priceMultiplier: 1.2, minNights: 6, priority: 20 }],
+      packages: [{ label: 'Pacote Carnaval 2027', from: '2027-02-05', to: '2027-02-11', minNights: 4 }],
+    };
+    const full = quote({ mode: 'stay', checkIn: '2027-02-05', checkOut: '2027-02-11', guests: 7 }, c);
+    const four = quote({ mode: 'stay', checkIn: '2027-02-06', checkOut: '2027-02-10', guests: 7 }, c);
+    const five = quote({ mode: 'stay', checkIn: '2027-02-05', checkOut: '2027-02-10', guests: 7 }, c);
+    expect(full.ok).toBe(true);
+    expect(four.ok).toBe(true);
+    expect(four.totalCents).toBe(full.totalCents);
+    expect(five.totalCents).toBe(full.totalCents);
+    expect(four.extraGuestsCents).toBe(full.extraGuestsCents);
+    expect(four.lines).toHaveLength(1);
+    // 3 noites: abaixo do mínimo do pacote
+    const three = quote({ mode: 'stay', checkIn: '2027-02-06', checkOut: '2027-02-09', guests: 4 }, c);
+    expect(three.ok).toBe(false);
+    expect(three.minNights).toBe(4);
+    // noite fora do período soma a diária normal
+    const plus = quote({ mode: 'stay', checkIn: '2027-02-04', checkOut: '2027-02-09', guests: 4 }, c);
+    expect(plus.ok).toBe(true);
+    expect(plus.subtotalCents).toBe(full.subtotalCents + 90_000);
+    // sem pacote, nada muda
+    const semPacote = quote({ mode: 'stay', checkIn: '2027-02-06', checkOut: '2027-02-10', guests: 4 }, { ...c, packages: [] });
+    expect(semPacote.ok).toBe(false);
+  });
+
   it('multiplicador respeita fim de semana (Tiradentes cai numa quarta)', () => {
     expect(priceForDate('2027-04-21', 'stay', ctx()).amountCents).toBe(Math.round(90_000 * 1.3));
     expect(priceForDate('2027-04-21', 'event', ctx()).amountCents).toBe(Math.round(150_000 * 1.3));
