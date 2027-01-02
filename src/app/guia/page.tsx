@@ -24,6 +24,7 @@ const INDICE: [string, string][] = [
   ['cuidados', 'Cuidados com a casa'],
   ['saida', 'Antes de ir embora'],
   ['passeios', 'O que fazer'],
+  ['instagram', 'Marque a gente'],
   ['contatos', 'Contatos'],
 ];
 
@@ -235,6 +236,14 @@ export default function GuiaPage() {
           <p>
             Na cidade, vale ouvir os sinos das igrejas, que ainda tocam com toques diferentes para cada ocasião, e conhecer as peças de estanho, tradicionais de São João del-Rei.
           </p>
+        </Secao>
+
+        <Secao id="instagram" icone="📸" titulo="Postou? Marque a UaiCasa">
+          <p>
+            Gravou um vídeo na piscina, no churrasco ou com as crianças no campo? Poste nos stories ou no feed e marque <strong>@uaicasa.sjdr</strong>. A gente adora ver e reposta no nosso perfil.
+          </p>
+          <a href="https://www.instagram.com/uaicasa.sjdr/" target="_blank" rel="noopener" className="focus-ring inline-block rounded-xl bg-terra px-5 py-3 font-medium text-white hover:opacity-90">Abrir o Instagram da UaiCasa</a>
+          <p className="text-sm text-musgo">Dica: marque também a localização "São João del-Rei" para os amigos acharem a casa.</p>
         </Secao>
 
         <Secao id="contatos" icone="💬" titulo="Contatos">
