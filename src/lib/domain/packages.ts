@@ -8,4 +8,8 @@ import type { StayPackage } from './types';
  */
 export const STAY_PACKAGES: StayPackage[] = [
   { label: 'Pacote Carnaval 2027', from: '2027-02-05', to: '2027-02-11', minNights: 4 },
+  { label: 'Pacote Semana Santa 2027', from: '2027-03-24', to: '2027-03-28', minNights: 3 },
+  { label: 'Pacote Proclamação da República 2027', from: '2027-11-12', to: '2027-11-15', minNights: 2 },
+  { label: 'Pacote Natal 2027', from: '2027-12-23', to: '2027-12-28', minNights: 3 },
+  { label: 'Pacote Réveillon 2028', from: '2027-12-31', to: '2028-01-04', minNights: 3 },
 ];
